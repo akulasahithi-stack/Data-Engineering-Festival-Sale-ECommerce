@@ -1,1 +1,166 @@
+# WEEK 1 PROJECT REPORT
+## Festive-Sale E-commerce Analytics
 
+**Course:** D2 – Data Engineering: SQL, Warehousing & Pipelines  
+**Use Case:** 06 – Festive-Sale E-commerce Analytics  
+**Group:** 14
+
+### Team Members
+
+| Name | Roll Number |
+
+| Sahithi Akula | 2620560025 |
+| Amulya | 2620560037 |
+| Syed Meraj | 2620560043 |
+
+---
+
+## 1. Project Overview
+
+The project focuses on analysing e-commerce transaction data from a festive-sale scenario similar to large online shopping events such as Big Billion Days.
+
+The objective is to use SQL and relational database concepts to examine order patterns, product performance, regional demand, discounts and cancellations.
+
+The analysis aims to convert raw transaction data into meaningful business insights that can support better sales planning and operational decisions.
+
+## 2. Business Problem
+
+During major festive sales, e-commerce platforms experience sudden increases in customer orders, changing product demand and pressure on order-processing systems.
+
+Businesses need to understand sales trends, identify high-performing categories, monitor cancellations and evaluate the impact of discounts.
+
+**Problem statement:**
+
+How can an e-commerce platform use transaction data to understand festive-sale performance and improve sales planning, regional targeting and order management?
+
+## 3. Business Objectives
+
+1. Identify high-value orders and sales trends.
+2. Analyse product categories contributing to sales.
+3. Understand regional order distribution.
+4. Calculate order cancellation rates.
+5. Examine the relationship between discounts and sales value.
+6. Identify patterns that can support better business decisions.
+
+## 4. Dataset Description
+
+**Dataset:** Week 8 – Big Billion Days (BBD) Case Dataset  
+**Source:** D2 course module sandbox.
+
+The dataset consists of three relational tables:
+
+| Table | Description |
+|---|---|
+| fact_order_event | Contains transaction and order-level information. |
+| dim_product | Contains product names, categories and price bands. |
+| dim_region | Contains state and geographical zone information. |
+
+The dataset is designed to support analysis by connecting transaction records with product and regional details.
+
+## 5. Data Dictionary
+
+### A. fact_order_event
+
+| Column | Meaning |
+
+| fact_id | Transaction record identifier |
+| event_date | Date of the transaction |
+| product_key | Product reference key |
+| region_key | Regional reference key |
+| price | Recorded order price |
+| discount_pct | Discount percentage |
+| status | Order status |
+
+### B. dim_product
+
+| Column | Meaning |
+|---|---|
+| product_key | Unique product reference key |
+| product_name | Name of the product |
+| category | Product category |
+| price_band | Product price classification |
+
+### C. dim_region
+
+| Column | Meaning |
+|---|---|
+| region_key | Regional reference key |
+| state | State associated with the record |
+| zone | Geographical zone |
+
+*Data types will be finalised based on the actual source values and PostgreSQL implementation.*
+
+## 6. Database Design
+
+A relational database structure is proposed with one fact table and two dimension tables.
+
+- `fact_order_event` acts as the central transaction table.
+- `dim_product` provides product-related information.
+- `dim_region` provides geographical information.
+
+### Relationships
+
+- `dim_product.product_key` → `fact_order_event.product_key`
+- `dim_region.region_key` → `fact_order_event.region_key`
+
+The design follows a basic star-schema structure, allowing transaction data to be analysed across product and regional dimensions.
+
+The raw staging data will be retained for quality checks. Referential constraints will be applied to the cleaned analytical model after invalid references are handled.
+
+## 7. Proposed SQL Analysis
+
+The following business questions will be addressed through SQL queries:
+
+1. What are the highest-value orders?
+2. Which product categories have the highest number of orders?
+3. Which states contribute the most orders?
+4. What is the distribution of placed and cancelled orders?
+5. What is the average order value?
+6. Which products have the highest recorded prices?
+7. How does discount percentage vary across categories?
+8. What is the total recorded sales value by category?
+9. Which regions have higher cancellation rates?
+10. How does net sales value compare across categories after discounts?
+
+These queries will use SQL concepts including SELECT, WHERE, ORDER BY, LIMIT, JOIN, GROUP BY, HAVING and CASE WHEN.
+
+## 8. Data Quality Considerations
+
+Before performing final analysis, the dataset will be checked for:
+
+- Missing or NULL values.
+- Duplicate transaction identifiers.
+- Invalid product references.
+- Invalid regional references.
+- Incorrect or inconsistent data types.
+- Invalid discount percentages and prices.
+
+Missing values will be handled based on their business meaning. Records will not be deleted automatically, as this could affect the accuracy of the analysis.
+
+## 9. Tools and Technologies
+
+| GitHub | Version control and project documentation |
+
+## 10.Week 1 Deliverables and Current Status
+
+| Deliverable | Status |
+|---|---|
+| Use case selection | Completed |
+| Business problem identification | Completed |
+| Business questions | Proposed |
+| Dataset identification | Completed |
+| Initial table and column identification | Completed |
+| Ten SQL queries | Completed |
+| GitHub documentation | Prepared |
+
+## 12. Expected Outcome
+
+The project is expected to provide a structured SQL-based analysis of festive-sale transactions.
+
+The final analysis will help identify product and regional sales patterns, understand order cancellations, evaluate discounts and provide data-driven recommendations for improving e-commerce sales performance and operational planning.
+
+---
+
+**Conclusion**
+
+Week 1 established the project scope, identified the business problem, selected the dataset and proposed the relational database structure. The next stage will focus on validating data quality and developing SQL queries to answer the identified business questions.
