@@ -228,7 +228,6 @@ COUNT(*) FILTER	Query 1
 GROUP BY and HAVING	Queries 2, 8, 9
 Subqueries (IN)	Query 3
 LEFT JOIN	Queries 4, 5, 10
-CASE not needed here	Reserved for other analysis
 UNION ALL	Query 10
 LOWER() and TRIM()	Query 8
 Data validation conditions	Queries 6–8
