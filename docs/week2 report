@@ -1,1 +1,271 @@
+# WEEK 2 PROJECT REPORT
+## Festive-Sale E-commerce Analytics
 
+**Course:** D2 – Data Engineering: SQL, Warehousing & Pipelines  
+**Use Case:** 06 – Festive-Sale E-commerce Analytics  
+**Group:** 14
+
+### Team Members
+
+| Name | Roll Number |
+|---|---|
+| Sahithi Akula | 2620560025 |
+| Amulya | 2620560037 |
+| Syed Meraj | 2620560043 |
+
+---
+
+## 1. Project Overview
+
+The project analyses e-commerce transaction data from a festive-sale scenario similar to Big Billion Days.
+
+The main objective is to understand sales performance, product demand, regional trends, discounts and order cancellations using SQL and relational database concepts.
+
+Week 1 focused on identifying the business problem, understanding the dataset. Week 2 focuses on identifying data-quality issues.
+
+## 2. Business Problem
+
+During festive sales, e-commerce platforms experience fluctuations in order volumes, product demand and customer purchasing behaviour.
+
+The business needs to understand which categories and regions contribute to sales, how discounts influence transaction values and where order cancellations are more frequent.
+
+
+## 3. Dataset Description
+
+**Dataset:** Week 8 – Big Billion Days Case Dataset  
+**Source:** D2 course module sandbox.
+
+The dataset contains three tables:
+
+| Table | Description |
+|---|---|
+| fact_order_event | Transaction-level order records |
+| dim_product | Product names, categories and price bands |
+| dim_region | State and geographical zone information |
+
+### Dataset Structure
+
+**fact_order_event**
+- fact_id
+- event_date
+- product_key
+- region_key
+- price
+- discount_pct
+- status
+
+**dim_product**
+- product_key
+- product_name
+- category
+- price_band
+
+**dim_region**
+- region_key
+- state
+- zone
+
+## 4. Database Implementation
+
+The proposed database consists of:
+- One central transaction table.
+- One product dimension table.
+- One regional dimension table.
+
+The fact table connects with the product and regional dimensions through their respective reference keys.
+
+
+## 5. Data Quality Assessment
+
+The initial dataset inspection identified several areas requiring attention:
+
+| Data-quality check | Initial observation |
+|---|---|
+| Transaction records | 3,512 records |
+| Product dimension | 60 records |
+| Regional dimension | 15 records |
+| Missing prices | 16 records reported |
+| Duplicate fact identifiers | Duplicate values observed |
+| Invalid product references | 3 records with product_key 999 |
+| Invalid regional references | No orphan region keys reported |
+| Order status | Placed and cancelled records identified |
+
+These observations indicate that the source data requires validation before final analytical use.
+
+### Data Cleaning Approach
+
+1. Investigate missing prices before deciding how to handle them.
+2. Identify duplicate transaction identifiers and determine whether they represent duplicate records or legitimate separate events.
+3. Investigate the three invalid product references.
+4. Validate regional references.
+5. Standardise data types and check discount percentages.
+6. Preserve the original source records for traceability.
+
+Duplicate identifiers will not automatically be deleted because the source may contain multiple records with the same identifier.
+
+## 6. Initial SQL Analysis
+
+The following SQL analyses are executed in the LIVE SANDBOX database.
+
+### Query 1: Total Transaction Records
+
+```sql
+SELECT COUNT(*) AS total_records
+FROM fact_order_event;
+```
+
+**Purpose:** Measures the size of the transaction dataset.
+
+### Query 2: Order Status Distribution
+
+```sql
+SELECT
+    status,
+    COUNT(*) AS total_orders
+FROM fact_order_event
+GROUP BY status;
+```
+
+**Purpose:** Compares placed and cancelled orders.
+
+### Query 3: Highest-Value Orders
+
+```sql
+SELECT fact_id, event_date, price, discount_pct
+FROM fact_order_event
+WHERE price IS NOT NULL
+ORDER BY price DESC
+LIMIT 10;
+```
+
+**Purpose:** Identifies high-value transactions.
+
+### Query 4: Category-Wise Order Count
+
+```sql
+SELECT
+    p.category,
+    COUNT(*) AS total_orders
+FROM fact_order_event f
+JOIN dim_product p
+ON f.product_key = p.product_key
+GROUP BY p.category
+ORDER BY total_orders DESC;
+```
+
+**Purpose:** Identifies categories with higher transaction volumes.
+
+### Query 5: Regional Order Distribution
+
+```sql
+SELECT
+    r.state,
+    COUNT(*) AS total_orders
+FROM fact_order_event f
+JOIN dim_region r
+ON f.region_key = r.region_key
+GROUP BY r.state
+ORDER BY total_orders DESC;
+```
+
+**Purpose:** Understands the geographical distribution of orders.
+
+### Query 6: Average Order Value
+
+```sql
+SELECT
+    ROUND(AVG(price)::numeric, 2) AS average_order_value
+FROM fact_order_event
+WHERE status = 'placed'
+AND price IS NOT NULL;
+```
+
+**Purpose:** Estimates the average recorded price of placed transactions.
+
+### Query 7: Category-Wise Net Sales
+
+```sql
+SELECT
+    p.category,
+    ROUND(
+        SUM(f.price * (1 - f.discount_pct / 100.0))::numeric,
+        2
+    ) AS net_sales
+FROM fact_order_event f
+JOIN dim_product p
+ON f.product_key = p.product_key
+WHERE f.status = 'placed'
+AND f.price IS NOT NULL
+AND f.discount_pct IS NOT NULL
+GROUP BY p.category
+ORDER BY net_sales DESC;
+```
+
+**Purpose:** Compares estimated sales values after discounts across product categories.
+
+### Query 8: Regional Cancellation Rate
+
+```sql
+SELECT
+    r.state,
+    COUNT(*) AS total_orders,
+    COUNT(*) FILTER (
+        WHERE f.status = 'cancelled'
+    ) AS cancelled_orders,
+    ROUND(
+        100.0 * COUNT(*) FILTER (
+            WHERE f.status = 'cancelled'
+        ) / NULLIF(COUNT(*), 0),
+        2
+    ) AS cancellation_percentage
+FROM fact_order_event f
+JOIN dim_region r
+ON f.region_key = r.region_key
+GROUP BY r.state
+ORDER BY cancellation_percentage DESC;
+```
+
+**Purpose:** Identifies states with higher cancellation percentages.
+
+## 7. Initial Findings
+
+Based on the initial dataset inspection:
+
+- The dataset contains 3,512 transaction records.
+- Placed orders account for the majority of records.
+- There are 226 cancelled records.
+- Three transaction records reference an invalid product key.
+- Missing prices and duplicate transaction identifiers require further investigation.
+- Product and regional dimensions can support category-wise and state-wise analysis.
+
+The overall cancellation percentage is approximately 6.43% of the transaction records.
+
+## 8. Tools and Technologies
+
+| Tool | Application |
+|---|---|
+| SQL LIVE SANDBOX | Data cleaning and business analysis |
+| GitHub | Project documentation and version control |
+
+## 9. Week 2 Progress Status
+
+| Task | Status |
+|---|---|
+| Business problem and objectives | Completed |
+| Dataset identification | Completed |
+| Data-quality issue identification | In Progress |
+| SQL query execution and validation | Completed |
+| GitHub documentation | Completed |
+
+## 10. Next Steps
+
+1. Perform data cleaning and validation.
+2. Execute and verify at least ten SQL business queries.
+3. Document query outputs and business interpretations.
+4. Prepare findings and recommendations.
+
+## 11. Conclusion
+
+Week 2 focused on moving the project from conceptual planning towards database implementation and data analysis. Initial data profiling highlighted missing values, duplicate identifiers and invalid product references that need to be addressed.
+
+The next phase will concentrate on using SQL queries to generate meaningful insights into festive-sale performance.
