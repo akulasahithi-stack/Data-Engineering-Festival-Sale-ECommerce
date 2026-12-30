@@ -1,4 +1,4 @@
-## week2 SQL Analysis
+## week2 SQL Analysis queries
 
 The following SQL analyses are executed in the LIVE SANDBOX database.
 
