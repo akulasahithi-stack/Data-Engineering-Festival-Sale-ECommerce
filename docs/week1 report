@@ -88,7 +88,6 @@ The dataset is designed to support analysis by connecting transaction records wi
 | state | State associated with the record |
 | zone | Geographical zone |
 
-*Data types will be finalised based on the actual source values and PostgreSQL implementation.*
 
 ## 6. Database Design
 
