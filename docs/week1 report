@@ -126,10 +126,9 @@ The initial observed distribution was:
 The cancellation share was approximately 6.44%.
 
 ### 4.6 Duplicate Identifier Detection
+The duplicate identifier query identified 12 repeated fact_id values. Each of these identifiers appeared twice in the transaction table. The table inspection also showed that fact_id is not declared as a primary key in the current database schema.
 
 The `GROUP BY` and `HAVING` clauses were used to identify repeated values in the `fact_id` column.
-
-The initial profiling indicated 12 duplicate identifier groups.
 
 These records require further inspection before any decision is made about removing or retaining them.
 
@@ -158,21 +157,54 @@ The final query checked for potentially invalid values, including:
 
 This check helps identify records that may require further validation.
 
+
 ## 5. Initial Data-Quality Assessment
 
-The initial dataset profile identified the following areas for investigation:
+Data-quality checks were performed to examine missing values, duplicate identifiers and potentially invalid transaction values.
 
-| Data-quality area | Initial observation |
-|---|---|
-| Total transaction records | 3,512 |
-| Missing prices | 16 |
-| Repeated fact_id groups | 12 |
-| Order statuses | Placed and cancelled |
-| Invalid values | Checked through Query 8 |
+### 5.1 Dataset Record Count
 
-These checks provide an initial understanding of the dataset's reliability.
+The fact table contained 3,512 transaction records.
 
-No automatic deletion or modification of records was performed during this stage. Potential duplicate and invalid records will require further investigation before data cleaning decisions are made.
+### 5.2 Duplicate Identifier Detection
+
+The duplicate identifier query identified 12 repeated `fact_id` values. Each identifier appeared twice, indicating 12 duplicate identifier groups.
+
+The `fact_id` column was also found not to be declared as a primary key in the database schema.
+
+These records require further investigation before deciding whether they represent genuine duplicate transactions or separate records sharing the same identifier.
+
+### 5.3 Missing-Value Analysis
+
+The missing-value query produced the following results:
+
+| Column | Missing values |
+|---|---:|
+| event_date | 0 |
+| price | 16 |
+| discount_pct | 0 |
+| product_key | 0 |
+| region_key | 0 |
+
+The analysis identified 16 missing values in the price column. The other four examined columns contained no missing values.
+
+### 5.4 Invalid Transaction Values
+
+The invalid-value query checked for:
+
+- Negative transaction prices.
+- Discount percentages below 0 or above 100.
+- Missing order statuses.
+- Empty or whitespace-only order statuses.
+
+The query returned no rows, indicating that none of these tested conditions were violated.
+
+### 5.5 Data-Quality Conclusion
+
+The initial assessment identified missing prices and repeated transaction identifiers as areas requiring further investigation.
+
+No records were deleted or modified during Week 1. These findings will be considered during subsequent analysis to maintain the reliability of business insights.
+
 
 ## 6. SQL Concepts Covered
 
@@ -202,6 +234,9 @@ Week 1 established an understanding of:
 5. Grouping records to understand distributions.
 6. Identifying duplicate identifiers and missing values.
 7. Why data-quality assessment is important before business analysis.
+
+The initial profiling revealed that the transaction identifier column is not enforced as a primary key and contains repeated values. 
+This highlighted the importance of checking database constraints and data quality before performing further analysis.
 
 ## 8. Week 2 Plan
 
