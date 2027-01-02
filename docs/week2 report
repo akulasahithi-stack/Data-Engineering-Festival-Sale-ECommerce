@@ -83,131 +83,161 @@ The dataset consists of three relational tables.
 
 `dim_region` provides geographical information that allows transactions to be analysed by state and zone.
 
-## 5. Database Relationships and JOIN Implementation
+### 5. Database Relationships and JOIN Implementation
 
-The fact table is connected to the product and region dimension tables using their respective keys.
+Week 2 extended the Week 1 relational database foundation by applying SQL JOIN operations to combine transactional data with product and regional information.
 
-### 5.1 Product Relationship
+The project uses the following relationships:
 
-`fact_order_event.product_key` is matched with `dim_product.product_key`.
+- `fact_order_event.product_key` connects with `dim_product.product_key`.
+- `fact_order_event.region_key` connects with `dim_region.region_key`.
 
-This relationship allows transaction records to be analysed using product names, categories and price bands.
+The `fact_order_event` table acts as the central transaction table, while `dim_product` and `dim_region` provide descriptive information for business analysis.
 
-### 5.2 Region Relationship
+**JOIN operations implemented:**
 
-`fact_order_event.region_key` is matched with `dim_region.region_key`.
+- INNER JOIN: Used to analyse transactions with matching product or regional records.
+- LEFT JOIN: Used in join validation to retain all transaction records and examine whether joining dimension tables changes the record count.
 
-This relationship allows transaction records to be analysed by state and geographical zone.
+These operations support category-wise, product-wise and region-wise sales analysis. Join validation was also included to identify potential record loss or duplication during data integration.
 
-### 5.3 SQL JOIN Techniques
+### 6. SQL Analysis Implemented
 
-The following SQL operations are used:
+Nine SQL queries were designed for Week 2 to extend the analysis from basic SQL profiling to business-oriented data analysis.
 
-- **INNER JOIN:** Retrieves records that have matching entries in both tables.
-- **LEFT JOIN:** Retains all records from the fact table, including records without matching dimension entries.
+1. **Category-wise Net Sales and Contribution:** Calculates estimated net sales for each product category and its percentage contribution to total net sales.
 
-These operations help combine transaction data with descriptive information from the dimension tables.
+2. **Regional Sales Performance:** Compares placed-order counts, gross sales and average order value across states and zones.
 
-## 6. SQL Analysis Implemented
+3. **Product-level Sales Performance:** Identifies product-level sales performance using transaction counts and gross sales.
 
-Nine analytical queries were developed for Week 2.
+4. **Discount Impact Analysis:** Groups placed orders into discount ranges and compares order volume, gross sales and estimated net sales.
 
-### 6.1 Category-wise Sales Contribution
+5. **Monthly GMV Analysis:** Calculates monthly Gross Merchandise Value (GMV), order counts and average order value.
 
-Combines transaction and product information to calculate net sales for each category and its percentage contribution to overall net sales.
+6. **Monthly Category-wise Sales:** Examines how sales across product categories vary by month.
 
-**Business relevance:** Helps identify categories that contribute more to sales revenue.
+7. **Monthly Cancellation Trends:** Compares placed and cancelled records by month and calculates cancellation percentages.
 
-### 6.2 Regional Sales Performance
+8. **JOIN Record Count Validation:** Compares the number of records before and after joining the fact table with product and region dimension tables to check for possible record loss or join fan-out.
 
-Uses the region dimension to compare placed-order volumes, gross sales and average order values across states and zones.
+9. **Daily Order Volume:** Analyses the number of placed-order records recorded on each date.
 
-**Business relevance:** Helps understand geographical differences in sales performance.
+The queries use SQL concepts including INNER JOIN, LEFT JOIN, GROUP BY, aggregate functions, CASE WHEN, subqueries, date formatting, conditional calculations and NULLIF.
 
-### 6.3 Product-level Sales Performance
+### 7. SQL Concepts Covered
 
-Combines product details with transaction records to calculate the number of placed orders, gross sales and average order value for individual products.
+The Week 2 implementation applied the following SQL concepts:
 
-**Business relevance:** Helps identify products with stronger sales performance.
+- **JOIN operations:** INNER JOIN and LEFT JOIN to combine transactional and dimensional data.
+- **Aggregate functions:** SUM(), COUNT() and AVG() to calculate sales and order metrics.
+- **Grouping and sorting:** GROUP BY and ORDER BY for category, product, regional and date-based comparisons.
+- **Conditional logic:** CASE WHEN for discount classification and order-status calculations.
+- **Subqueries:** Used to calculate total net sales for category contribution percentages.
+- **Date functions:** strftime() to extract year-month values for monthly analysis.
+- **NULL handling:** IS NOT NULL and NULLIF() to handle missing values and prevent division-by-zero errors.
+- **Calculated metrics:** Net sales, sales contribution percentage, cancellation percentage and average order value.
+- **Data validation:** LEFT JOIN-based record count comparisons to check join behaviour.
 
-### 6.4 Discount Impact Analysis
+These concepts extended the relational SQL foundations covered in Week 1 and prepared the project for advanced SQL analytics.
 
-Classifies discount percentages into three categories:
+### 8. Initial Findings and Analysis
 
-- Low Discount: Below 10%.
-- Medium Discount: 10% to below 30%.
-- High Discount: 30% and above.
+All nine SQL queries were developed to analyse sales performance, customer order patterns, discount distribution, cancellations and database relationships. The first five queries have been executed and their findings are documented below. The remaining query findings will be updated using their actual execution outputs.
 
-The query compares order counts, gross sales, estimated net sales and average discount percentages across these categories.
+#### 8.1 Category-wise Net Sales and Contribution
 
-**Business relevance:** Helps examine how different discount levels relate to sales performance.
+- Home recorded the highest estimated net sales of ₹11,02,197.31, contributing approximately 30.31% of total net sales.
+- Grocery followed with ₹7,85,470.24, contributing approximately 21.60%.
+- Fashion recorded the lowest estimated net sales at ₹2,69,602.02.
 
-### 6.5 Monthly Gross Merchandise Value
+**Observation:** Home was the leading category in terms of estimated net sales.
 
-Groups placed transactions by month and calculates monthly gross merchandise value, order count and average order value.
+#### 8.2 Regional Sales Performance
 
-**Business relevance:** Helps understand sales activity across the available months.
+- Rajasthan recorded 564 placed-order records and gross sales of ₹8,19,950.
+- Gujarat recorded 522 placed-order records and gross sales of ₹8,75,555.
+- Telangana recorded 296 placed-order records and gross sales of ₹4,75,016.
 
-### 6.6 Monthly Category-wise Sales
+**Observation:** Gujarat generated higher gross sales than Rajasthan despite having fewer placed-order records.
 
-Combines product and transaction data to examine how individual categories perform across different months.
+#### 8.3 Product-level Sales Performance
 
-**Business relevance:** Helps identify changes in category performance over time.
+- FSN-0001 recorded 269 placed-order records and gross sales of ₹4,35,419.
+- FSN-0003 recorded gross sales of ₹2,11,410.
+- FSN-0002 recorded gross sales of ₹2,08,408.
 
-### 6.7 Monthly Cancellation Trends
+**Observation:** FSN-0001 was the strongest-performing product among the displayed results.
 
-Calculates total records, placed orders, cancelled orders and cancellation percentage for each month.
+#### 8.4 Discount Impact Analysis
 
-**Business relevance:** Helps monitor order cancellations and identify periods with comparatively higher cancellation rates.
+- High-discount orders: 1,690 records and estimated net sales of ₹14,91,589.79.
+- Medium-discount orders: 1,036 records and estimated net sales of ₹12,74,851.52.
+- Low-discount orders: 546 records and estimated net sales of ₹8,71,394.45.
 
-### 6.8 JOIN Record Count Validation
+**Observation:** The high-discount category recorded the largest estimated net sales. This is an observed association and does not establish that higher discounts caused higher sales.
 
-Compares transaction record counts before and after joining the product and region dimension tables.
+#### 8.5 Monthly GMV Analysis
 
-**Business relevance:** Helps identify whether JOIN operations unexpectedly increase record counts due to duplicate matching keys or other data-quality problems.
+- September 2025 recorded 2,268 placed-order records and GMV of ₹35,99,188.
+- October 2025 recorded 1,004 placed-order records and GMV of ₹16,32,135.
 
-### 6.9 Daily Order Volume
+**Observation:** September recorded higher GMV and placed-order volume than October.
 
-Groups placed transactions by event date to calculate daily order volumes.
+#### 8.6 Monthly Category-wise Sales
 
-**Business relevance:** Helps identify dates with higher or lower transaction activity.
+This query analyses the monthly sales contribution of individual product categories.
 
-## 7. SQL Concepts Covered
+**Results:**
+- Highest-performing category in September: HOME
+- Highest-performing category in October: HOME
+- Category with the highest overall sales across the analysed months: HOME
+- Other significant category-level observations: GROCERY as second highest performing across the analysed months
 
-Week 2 expands the SQL concepts introduced in Week 1.
+**Observation:** HOME is the category with the highest overall sales across the analysed months and GROCERY is second highest performing category across the analysed months
 
-| SQL concept | Application |
-|---|---|
-| INNER JOIN | Combining matching fact and dimension records |
-| LEFT JOIN | Retaining all fact records during validation |
-| GROUP BY | Aggregating sales by category, product, region and date |
-| SUM() | Calculating sales values |
-| AVG() | Calculating average order values |
-| COUNT() | Calculating transaction volumes |
-| CASE WHEN | Classifying discount levels |
-| ROUND() | Formatting calculated sales values |
-| Subqueries | Calculating overall sales contribution |
-| strftime() | Grouping date-only values by month |
-| UNION ALL | Combining JOIN validation results |
-| NULLIF() | Avoiding division-by-zero errors |
 
-## 8. Initial Findings and Analysis Status
+#### 8.7 Monthly Cancellation Trends
 
-The Week 1 dataset profile identified:
+This query examines monthly order status distribution and cancellation percentages.
 
-- 3,512 transaction records in the fact table.
-- 3,286 placed records.
-- 226 cancelled records.
-- 16 records with missing prices.
-- 12 duplicate `fact_id` groups identified during initial profiling.
+**Results:**
+- September total records: 2432
+- September cancelled records: 154
+- September cancellation percentage: 6.33
+- October total records: 1080
+- October cancelled records: 72
+- October cancellation percentage: 6.67
 
-These observations establish the starting point for the Week 2 analysis.
+**Observation:** Across the months the cancellation percentage has increased .
 
-The Week 2 queries are designed to generate category, product, regional, discount and time-based findings. Their final numerical results should be reported after executing and checking the queries in the LIVE SANDBOX.
+#### 8.8 JOIN Record Count Validation
 
-No additional sales rankings or trends are assumed without query results.
+This query compares record counts before and after joining the transaction table with the product and regional dimension tables.
 
-## 9. Tools and Technologies
+**Results:**
+- Original fact table record count: 3512
+- Record count after product LEFT JOIN: 3512
+- Record count after region LEFT JOIN: 3512
+- Record count after both LEFT JOINs: 3512
+
+**Observation:** The JOIN operations preserved the original record count of 3512.
+
+#### 8.9 Daily Order Volume
+
+This query analyses daily placed-order volume to identify variations in transaction activity across the available dates.
+
+**Results:**
+- Date with the highest placed-order volume: 2025-10-04
+- Highest daily order volume: 267
+- Date with the lowest placed-order volume: 2025-09-21
+- Lowest daily order volume: 160
+
+#### Overall Analysis
+
+The queries indicate differences in category, regional, product and discount-level sales performance, as well as monthly GMV variation, and examining monthly category trends, cancellations, JOIN integrity and daily order activity.
+
+Together, these nine queries provide a broader understanding of the dataset and support further analytical work using advanced SQL techniques in Week 3.
 
 | Tool / Technology | Purpose |
 |---|---|
@@ -222,6 +252,12 @@ The dataset contains date-only values in the `event_date` column rather than det
 Therefore, the current analysis supports daily and monthly sales trends but does not support minute-level order analysis.
 
 Missing prices may affect sales calculations. Records with missing prices are excluded from relevant sales calculations.
+
+- **Duplicate identifiers:** Week 1 profiling identified 12 duplicated `fact_id` values, each appearing twice. The Week 2 analysis currently works with the available fact-table records; therefore, transaction counts should not automatically be interpreted as unique transaction counts.
+- **Missing prices:** Sixteen records have missing price values. Queries involving price-based sales calculations exclude these records.
+- **Date granularity:** The `event_date` field contains date-only values. Consequently, the current dataset supports daily and monthly analysis but does not support reliable minute-level order analysis.
+- **JOIN coverage:** Product and regional analyses depend on matching dimension records. JOIN validation is necessary to assess whether unmatched records affect the results.
+- **Discount interpretation:** Estimated net sales are calculated using the recorded price and discount percentage. The analysis does not establish a causal relationship between discounts and sales performance.
 
 The dataset also requires validation of duplicate identifiers and dimension-table matching before finalising all analytical conclusions.
 
