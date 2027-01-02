@@ -1,207 +1,93 @@
-## week1 SQL Business Analysis Queries
-
-The following SQL queries are designed to analyse festive-sale transaction data and answer important business questions. LIVE SANDBOX is used for database querying and analysis.
-
-### Query 1: Total Number of Orders
-
-**Business question:** How many transaction records are present in the dataset?
 
 ```sql
-SELECT COUNT(*) AS total_orders
-FROM fact_order_event;
-```
+-- SALEPULSE
+-- Week 1: Relational Model and SQL Foundations
+-- Group 14
 
-**Purpose:** Establishes the overall transaction volume.
+-- QUERY 1: Inspect the structure of the fact table
+PRAGMA table_info(fact_order_event);
 
-### Query 2: Highest-Value Orders
+-- Inspect the product dimension
+PRAGMA table_info(dim_product);
 
-**Business question:** Which are the ten highest-value orders?
+-- Inspect the region dimension
+PRAGMA table_info(dim_region);
 
-```sql
-SELECT fact_id, event_date, price, discount_pct, status
+
+-- QUERY 2: View sample transaction records
+SELECT *
 FROM fact_order_event
-WHERE price IS NOT NULL
+LIMIT 10;
+
+
+-- QUERY 3: Calculate the total number of transaction records
+SELECT
+    COUNT(*) AS total_order_records
+FROM fact_order_event;
+
+
+-- QUERY 4: Identify the 10 highest-value placed orders
+SELECT
+    fact_id,
+    event_date,
+    product_key,
+    region_key,
+    price,
+    discount_pct,
+    status
+FROM fact_order_event
+WHERE status = 'placed'
+  AND price IS NOT NULL
 ORDER BY price DESC
 LIMIT 10;
-```
 
-**Purpose:** Identifies high-value transactions.
 
-### Query 3: Order Status Distribution
-
-**Business question:** How many orders are placed and cancelled?
-
-```sql
+-- QUERY 5: Understand the distribution of order statuses
 SELECT
     status,
-    COUNT(*) AS total_orders
+    COUNT(*) AS total_records
 FROM fact_order_event
 GROUP BY status
-ORDER BY total_orders DESC;
-```
+ORDER BY total_records DESC;
 
-**Purpose:** Understands the distribution of order statuses.
 
-### Query 4: Product Category Performance
-
-**Business question:** Which product categories have the highest number of orders?
-
-```sql
+-- QUERY 6: Identify duplicate transaction identifiers
 SELECT
-    p.category,
-    COUNT(*) AS total_orders
-FROM fact_order_event f
-JOIN dim_product p
-    ON f.product_key = p.product_key
-GROUP BY p.category
-ORDER BY total_orders DESC;
-```
-
-**Purpose:** Identifies categories generating higher transaction volumes.
-
-### Query 5: Regional Order Distribution
-
-**Business question:** Which states contribute the most orders?
-
-```sql
-SELECT
-    r.state,
-    COUNT(*) AS total_orders
-FROM fact_order_event f
-JOIN dim_region r
-    ON f.region_key = r.region_key
-GROUP BY r.state
-ORDER BY total_orders DESC;
-```
-
-**Purpose:** Highlights geographical demand patterns.
-
-### Query 6: Average Order Value by Category
-
-**Business question:** Which product categories have the highest average order value?
-
-```sql
-SELECT
-    p.category,
-    ROUND(AVG(f.price)::numeric, 2) AS average_order_value
-FROM fact_order_event f
-JOIN dim_product p
-    ON f.product_key = p.product_key
-WHERE f.status = 'placed'
-  AND f.price IS NOT NULL
-GROUP BY p.category
-ORDER BY average_order_value DESC;
-```
-
-**Purpose:** Compares the average recorded transaction value across categories.
-
-### Query 7: Category-Wise Sales Value
-
-**Business question:** Which categories generate the highest net sales value after discounts?
-
-```sql
-SELECT
-    p.category,
-    ROUND(
-        SUM(f.price * (1 - f.discount_pct / 100.0))::numeric,
-        2
-    ) AS net_sales
-FROM fact_order_event f
-JOIN dim_product p
-    ON f.product_key = p.product_key
-WHERE f.status = 'placed'
-  AND f.price IS NOT NULL
-  AND f.discount_pct IS NOT NULL
-GROUP BY p.category
-ORDER BY net_sales DESC;
-```
-
-**Purpose:** Estimates sales value after applying discounts to placed orders.
-
-### Query 8: Regional Cancellation Analysis
-
-**Business question:** Which states have higher order cancellation rates?
-
-```sql
-SELECT
-    r.state,
-    COUNT(*) AS total_orders,
-    COUNT(*) FILTER (
-        WHERE f.status = 'cancelled'
-    ) AS cancelled_orders,
-    ROUND(
-        100.0 * COUNT(*) FILTER (
-            WHERE f.status = 'cancelled'
-        ) / NULLIF(COUNT(*), 0),
-        2
-    ) AS cancellation_percentage
-FROM fact_order_event f
-JOIN dim_region r
-    ON f.region_key = r.region_key
-GROUP BY r.state
-ORDER BY cancellation_percentage DESC;
-```
-
-**Purpose:** Helps identify regions with comparatively high cancellation rates.
-
-### Query 9: Discount Classification Using CASE WHEN
-
-**Business question:** How are orders distributed across discount categories?
-
-```sql
-SELECT
-    CASE
-        WHEN discount_pct < 10 THEN 'Low Discount'
-        WHEN discount_pct < 30 THEN 'Medium Discount'
-        ELSE 'High Discount'
-    END AS discount_category,
-    COUNT(*) AS total_orders
+    fact_id,
+    COUNT(*) AS occurrence_count
 FROM fact_order_event
-WHERE discount_pct IS NOT NULL
-GROUP BY
-    CASE
-        WHEN discount_pct < 10 THEN 'Low Discount'
-        WHEN discount_pct < 30 THEN 'Medium Discount'
-        ELSE 'High Discount'
-    END
-ORDER BY total_orders DESC;
-```
+GROUP BY fact_id
+HAVING COUNT(*) > 1
+ORDER BY occurrence_count DESC;
 
-**Purpose:** Groups transactions by discount levels to understand discount patterns.
 
-### Query 10: Categories with More Than 100 Placed Orders
-
-**Business question:** Which categories have more than 100 placed orders?
-
-```sql
+-- QUERY 7: Check missing values in important columns
 SELECT
-    p.category,
-    COUNT(*) AS placed_orders
-FROM fact_order_event f
-JOIN dim_product p
-    ON f.product_key = p.product_key
-WHERE f.status = 'placed'
-GROUP BY p.category
-HAVING COUNT(*) > 100
-ORDER BY placed_orders DESC;
+    COUNT(*) AS total_records,
+    SUM(CASE WHEN event_date IS NULL THEN 1 ELSE 0 END)
+        AS missing_event_dates,
+    SUM(CASE WHEN price IS NULL THEN 1 ELSE 0 END)
+        AS missing_prices,
+    SUM(CASE WHEN discount_pct IS NULL THEN 1 ELSE 0 END)
+        AS missing_discount_values,
+    SUM(CASE WHEN product_key IS NULL THEN 1 ELSE 0 END)
+        AS missing_product_keys,
+    SUM(CASE WHEN region_key IS NULL THEN 1 ELSE 0 END)
+        AS missing_region_keys
+FROM fact_order_event;
+
+
+-- QUERY 8: Identify potentially invalid transaction values
+SELECT
+    fact_id,
+    price,
+    discount_pct,
+    status
+FROM fact_order_event
+WHERE (price IS NOT NULL AND price < 0)
+   OR (discount_pct IS NOT NULL
+       AND (discount_pct < 0 OR discount_pct > 100))
+   OR status IS NULL
+   OR TRIM(status) = '';
 ```
 
-**Purpose:** Identifies categories with substantial order volumes using the HAVING clause.
-
----
-
-## SQL Concepts Covered
-
-| SQL Concept |
-|---|
-| SELECT and COUNT| 
-| WHERE |
-| ORDER BY |
-| LIMIT | |
-| GROUP BY ||
-| JOIN | 
-| HAVING | 
-| CASE WHEN ||
-| Aggregate functions|
-| NULL handling |
-**Note:** Net sales is calculated as price × (1 − discount percentage / 100). This is an estimated transaction value after discount, not necessarily recognised revenue. The analysis excludes cancelled orders from sales calculations.
