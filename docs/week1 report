@@ -1,165 +1,206 @@
-# WEEK 1 PROJECT REPORT
+
+# SALEPULSE
 ## Festive-Sale E-commerce Analytics
+### Week 1 Project Report
 
 **Course:** D2 – Data Engineering: SQL, Warehousing & Pipelines  
-**Use Case:** 06 – Festive-Sale E-commerce Analytics  
+**Use Case:** Use Case 06 – Festive-Sale E-commerce Analytics  
 **Group:** 14
 
-### Team Members
-
-| Name | Roll Number |
-
-| Sahithi Akula | 2620560025 |
-| Amulya | 2620560037 |
-| Syed Meraj | 2620560043 |
+**Team Members**
+- Sahithi Akula – 2620560025
+- Amulya – 2620560037
+- Syed Meraj – 2620560043
 
 ---
 
-## 1. Project Overview
+## 1. Introduction
 
-The project focuses on analysing e-commerce transaction data from a festive-sale scenario similar to large online shopping events such as Big Billion Days.
+SALEPULSE is an e-commerce analytics project based on festive-sale transaction data inspired by large-scale online shopping events such as Big Billion Days.
 
-The objective is to use SQL and relational database concepts to examine order patterns, product performance, regional demand, discounts and cancellations.
+Festive sales generate large volumes of transaction records across products, categories and geographical regions. Analysing this information helps businesses understand customer purchasing patterns, sales performance and operational challenges.
 
-The analysis aims to convert raw transaction data into meaningful business insights that can support better sales planning and operational decisions.
+The project uses SQL to explore transaction data, examine the underlying relational database structure and develop analytical insights that can support business decision-making.
 
-## 2. Business Problem
+Week 1 focuses on understanding the dataset, identifying its tables and columns, exploring transaction records and performing initial data-quality checks.
 
-During major festive sales, e-commerce platforms experience sudden increases in customer orders, changing product demand and pressure on order-processing systems.
+## 2. Project Objectives
 
-Businesses need to understand sales trends, identify high-performing categories, monitor cancellations and evaluate the impact of discounts.
+The main objectives of Week 1 are:
 
-**Problem statement:**
+1. Understand the structure of the e-commerce dataset.
+2. Identify the fact table and dimension tables.
+3. Explore transaction records using basic SQL queries.
+4. Understand order status distribution.
+5. Identify duplicate transaction identifiers.
+6. Examine missing and potentially invalid values.
+7. Establish a foundation for relational JOINs and sales analysis in Week 2.
 
-How can an e-commerce platform use transaction data to understand festive-sale performance and improve sales planning, regional targeting and order management?
+## 3. Dataset Overview
 
-## 3. Business Objectives
+The project uses the Week 8 – Big Billion Days Case Dataset provided through the D2 course LIVE SANDBOX.
 
-1. Identify high-value orders and sales trends.
-2. Analyse product categories contributing to sales.
-3. Understand regional order distribution.
-4. Calculate order cancellation rates.
-5. Examine the relationship between discounts and sales value.
-6. Identify patterns that can support better business decisions.
+The dataset contains three relational tables.
 
-## 4. Dataset Description
+| Table | Records initially observed | Purpose |
+|---|---:|---|
+| fact_order_event | 3,512 | Stores transaction and order-event information |
+| dim_product | 60 | Stores product details and categories |
+| dim_region | 15 | Stores geographical information |
 
-**Dataset:** Week 8 – Big Billion Days (BBD) Case Dataset  
-**Source:** D2 course module sandbox.
+### 3.1 Fact Table: fact_order_event
 
-The dataset consists of three relational tables:
+This is the central transaction table. Each row represents an order event record.
 
-| Table | Description |
+| Column | Description |
 |---|---|
-| fact_order_event | Contains transaction and order-level information. |
-| dim_product | Contains product names, categories and price bands. |
-| dim_region | Contains state and geographical zone information. |
-
-The dataset is designed to support analysis by connecting transaction records with product and regional details.
-
-## 5. Data Dictionary
-
-### A. fact_order_event
-
-| Column | Meaning |
-
 | fact_id | Transaction record identifier |
-| event_date | Date of the transaction |
-| product_key | Product reference key |
-| region_key | Regional reference key |
-| price | Recorded order price |
+| event_date | Date of the order event |
+| product_key | Reference to the product dimension |
+| region_key | Reference to the region dimension |
+| price | Recorded transaction price |
 | discount_pct | Discount percentage |
 | status | Order status |
 
-### B. dim_product
+### 3.2 Product Dimension: dim_product
 
-| Column | Meaning |
+Contains descriptive product information.
+
+| Column | Description |
 |---|---|
-| product_key | Unique product reference key |
+| product_key | Product identifier |
 | product_name | Name of the product |
 | category | Product category |
 | price_band | Product price classification |
 
-### C. dim_region
+### 3.3 Region Dimension: dim_region
 
-| Column | Meaning |
+Contains geographical information.
+
+| Column | Description |
 |---|---|
-| region_key | Regional reference key |
-| state | State associated with the record |
+| region_key | Region identifier |
+| state | State associated with the transaction |
 | zone | Geographical zone |
 
+## 4. Database Exploration and SQL Implementation
 
-## 6. Database Design
+The first stage involved inspecting the table structures and understanding the available columns.
 
-A relational database structure is proposed with one fact table and two dimension tables.
+The following SQL concepts were applied:
 
-- `fact_order_event` acts as the central transaction table.
-- `dim_product` provides product-related information.
-- `dim_region` provides geographical information.
+- `PRAGMA table_info()` to inspect table structures.
+- `SELECT` and `LIMIT` to retrieve sample records.
+- `COUNT()` to calculate the total number of records.
+- `WHERE` to filter placed orders.
+- `ORDER BY` to identify high-value records.
+- `GROUP BY` to examine order status distribution.
 
-### Relationships
+### 4.1 Initial Record Exploration
 
-- `dim_product.product_key` → `fact_order_event.product_key`
-- `dim_region.region_key` → `fact_order_event.region_key`
+The initial dataset contained 3,512 transaction records in the fact table.
 
-The design follows a basic star-schema structure, allowing transaction data to be analysed across product and regional dimensions.
+The highest-value placed orders were examined to understand the price distribution and identify unusually high transaction values.
 
-The raw staging data will be retained for quality checks. Referential constraints will be applied to the cleaned analytical model after invalid references are handled.
+### 4.2 Order Status Distribution
 
-## 7. Proposed SQL Analysis
+The order status column was grouped to understand the distribution of placed and cancelled transactions.
 
-The following business questions will be addressed through SQL queries:
+Initial observations:
 
-1. What are the highest-value orders?
-2. Which product categories have the highest number of orders?
-3. Which states contribute the most orders?
-4. What is the distribution of placed and cancelled orders?
-5. What is the average order value?
-6. Which products have the highest recorded prices?
-7. How does discount percentage vary across categories?
-8. What is the total recorded sales value by category?
-9. Which regions have higher cancellation rates?
-10. How does net sales value compare across categories after discounts?
+| Order status | Records |
+|---|---:|
+| Placed | 3,286 |
+| Cancelled | 226 |
+| Total | 3,512 |
 
-These queries will use SQL concepts including SELECT, WHERE, ORDER BY, LIMIT, JOIN, GROUP BY, HAVING and CASE WHEN.
+The cancellation share was approximately 6.44% of the recorded transactions.
 
-## 8. Data Quality Considerations
+## 5. Initial Data-Quality Assessment
 
-Before performing final analysis, the dataset will be checked for:
+Data quality is important because missing, duplicated or invalid records can affect the reliability of analytical results.
 
-- Missing or NULL values.
-- Duplicate transaction identifiers.
-- Invalid product references.
-- Invalid regional references.
-- Incorrect or inconsistent data types.
-- Invalid discount percentages and prices.
+The following checks were considered during Week 1.
 
-Missing values will be handled based on their business meaning. Records will not be deleted automatically, as this could affect the accuracy of the analysis.
+### 5.1 Duplicate Identifiers
 
-## 9. Tools and Technologies
+The `fact_id` column was examined for repeated identifiers.
 
-| GitHub | Version control and project documentation |
+The initial inspection indicated 12 duplicate identifier groups. These require further investigation before deciding whether records should be removed or retained.
 
-## 10.Week 1 Deliverables and Current Status
+A repeated identifier does not automatically mean that an entire record is a duplicate. The underlying rows must be compared before any deletion.
 
-| Deliverable | Status |
-|---|---|
-| Use case selection | Completed |
-| Business problem identification | Completed |
-| Business questions | Proposed |
-| Dataset identification | Completed |
-| Initial table and column identification | Completed |
-| Ten SQL queries | Completed |
-| GitHub documentation | Prepared |
+### 5.2 Missing Values
 
-## 12. Expected Outcome
+The `price` column was examined for missing values.
 
-The project is expected to provide a structured SQL-based analysis of festive-sale transactions.
+The initial dataset inspection identified 16 records with missing prices.
 
-The final analysis will help identify product and regional sales patterns, understand order cancellations, evaluate discounts and provide data-driven recommendations for improving e-commerce sales performance and operational planning.
+Missing values can affect sales calculations and average-price analysis. Therefore, records with missing prices should be handled carefully during subsequent analytical queries.
 
----
+### 5.3 Invalid Values
 
-**Conclusion**
+Potentially invalid values include:
 
-Week 1 established the project scope, identified the business problem, selected the dataset and proposed the relational database structure. The next stage will focus on validating data quality and developing SQL queries to answer the identified business questions.
+- Negative transaction prices.
+- Discount percentages below 0 or above 100.
+- Missing order statuses.
+- Missing product or region identifiers.
+
+These checks help identify records that may require further validation.
+
+### 5.4 Data-Quality Limitations
+
+The Week 1 assessment is an initial profile of the dataset. No records are automatically deleted or modified as part of this stage.
+
+The validity of foreign-key relationships and the effect of joining dimension tables will be examined in Week 2.
+
+## 6. SQL Queries Implemented
+
+Eight SQL queries were prepared and implemented for the Week 1 exploration stage.
+
+| Query | Purpose | SQL concepts |
+|---|---|---|
+| 1 | Inspect table structures | PRAGMA |
+| 2 | Retrieve sample transaction records | SELECT, LIMIT |
+| 3 | Calculate total transaction records | COUNT |
+| 4 | Identify highest-value placed orders | WHERE, ORDER BY, LIMIT |
+| 5 | Examine order status distribution | GROUP BY, COUNT |
+| 6 | Identify repeated transaction identifiers | GROUP BY, HAVING |
+| 7 | Check missing values | IS NULL, CASE WHEN |
+| 8 | Identify potentially invalid values | WHERE, comparison operators |
+
+The SQL statements are maintained separately in the Week 1 SQL file.
+
+## 7. Key Learnings
+
+Week 1 helped establish an understanding of:
+
+1. The structure of a relational database.
+2. The purpose of fact and dimension tables.
+3. Retrieving and filtering records using SQL.
+4. Grouping records to understand distributions.
+5. Identifying missing and repeated values.
+6. Understanding why data quality matters before performing business analysis.
+
+## 8. Week 2 Plan
+
+The next stage will focus on analysing the relationships between the transaction table and dimension tables.
+
+Planned activities include:
+
+- Applying INNER JOIN and LEFT JOIN.
+- Analysing category-wise sales performance.
+- Comparing regional sales performance.
+- Examining product-level sales.
+- Studying discount categories and their sales contribution.
+- Analysing monthly and daily sales trends.
+- Checking whether JOIN operations change transaction record counts.
+
+## 9. Conclusion
+
+Week 1 established the foundation for SALEPULSE by exploring the e-commerce dataset and examining its relational structure.
+
+The initial profiling identified the distribution of order statuses, missing price values and repeated transaction identifiers.
+
+This stage provides the groundwork for Week 2, where relational JOINs and aggregation techniques will be used to analyse sales performance across products, categories, regions and time periods.
