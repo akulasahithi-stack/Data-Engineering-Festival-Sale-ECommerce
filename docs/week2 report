@@ -1,55 +1,72 @@
-# WEEK 2 PROJECT REPORT
+# SALEPULSE
 ## Festive-Sale E-commerce Analytics
+### Week 2 Project Report
 
 **Course:** D2 – Data Engineering: SQL, Warehousing & Pipelines  
-**Use Case:** 06 – Festive-Sale E-commerce Analytics  
+**Use Case:** Use Case 06 – Festive-Sale E-commerce Analytics  
 **Group:** 14
 
-### Team Members
-
-| Name | Roll Number |
-|---|---|
-| Sahithi Akula | 2620560025 |
-| Amulya | 2620560037 |
-| Syed Meraj | 2620560043 |
+**Team Members**
+- Sahithi Akula – 2620560025
+- Amulya – 2620560037
+- Syed Meraj – 2620560043
 
 ---
 
 ## 1. Project Overview
 
-The project analyses e-commerce transaction data from a festive-sale scenario similar to Big Billion Days.
+SALEPULSE is an e-commerce analytics project that examines transaction data from a festive-sale environment inspired by large-scale online shopping events such as Big Billion Days.
 
-The main objective is to understand sales performance, product demand, regional trends, discounts and order cancellations using SQL and relational database concepts.
+The project aims to understand how sales performance varies across product categories, individual products, geographical regions and time periods.
 
-Week 1 focused on identifying the business problem, understanding the dataset. Week 2 focuses on applying SQL JOINs and aggregate functions to analyse transaction data across product categories and geographical regions.
+Week 1 focused on understanding the dataset, relational structure and initial data-quality issues.
+
+Week 2 builds on this foundation by applying SQL JOINs, aggregate functions and grouping techniques to analyse business performance.
 
 ## 2. Business Problem
 
-During festive sales, e-commerce platforms experience fluctuations in order volumes, product demand and customer purchasing behaviour.
+Large-scale festive sales generate substantial transaction data. However, transaction records alone do not provide a complete picture of business performance.
 
-The business needs to understand which categories and regions contribute to sales, how discounts influence transaction values and where order cancellations are more frequent.
+Businesses need to understand:
 
-Key Analytical Questions
-1. How does daily order volume change over the sale period?
-2. Which products experience the highest daily order peaks?
-3. How does peak daily demand compare with average daily demand for each product within a month?
+- Which product categories generate higher sales?
+- Which regions contribute more to overall sales?
+- Which products perform better during the sale?
+- How do different discount levels relate to sales?
+- How does sales performance change across months?
+- Are cancellations increasing or decreasing over time?
 
-## 3. Dataset Description
+SALEPULSE uses relational SQL analysis to investigate these questions and generate useful business insights.
 
-**Dataset:** Week 8 – Big Billion Days Case Dataset  
-**Source:** D2 course module sandbox.
+## 3. Project Objectives
 
-The dataset contains three tables:
+The objectives of Week 2 are:
 
-| Table | Description |
+1. Establish relationships between fact and dimension tables using SQL JOINs.
+2. Analyse category-wise sales performance.
+3. Compare sales across geographical regions.
+4. Identify high-performing products.
+5. Examine sales across different discount categories.
+6. Analyse monthly and daily sales trends.
+7. Examine cancellation trends over time.
+8. Validate JOIN results and identify possible join fan-out.
+
+## 4. Dataset Description
+
+The project uses the Week 8 – Big Billion Days Case Dataset available through the D2 course LIVE SANDBOX.
+
+The dataset consists of three relational tables.
+
+| Table | Purpose |
 |---|---|
-| fact_order_event | Transaction-level order records |
+| fact_order_event | Transaction and order-event records |
 | dim_product | Product names, categories and price bands |
 | dim_region | State and geographical zone information |
 
-### Dataset Structure
+### 4.1 Fact Table
 
-**fact_order_event**
+`fact_order_event` contains transaction-level information, including:
+
 - fact_id
 - event_date
 - product_key
@@ -58,332 +75,179 @@ The dataset contains three tables:
 - discount_pct
 - status
 
-**dim_product**
-- product_key
-- product_name
-- category
-- price_band
+### 4.2 Product Dimension
 
-**dim_region**
-- region_key
-- state
-- zone
+`dim_product` provides descriptive information about products and their categories.
 
-## 4. Database Implementation
+### 4.3 Region Dimension
 
-The proposed database consists of:
-- One central transaction table.
-- One product dimension table.
-- One regional dimension table.
+`dim_region` provides geographical information that allows transactions to be analysed by state and zone.
 
-The fact table connects with the product and regional dimensions through their respective reference keys.
+## 5. Database Relationships and JOIN Implementation
 
+The fact table is connected to the product and region dimension tables using their respective keys.
 
-## 5. Data Quality Assessment
+### 5.1 Product Relationship
 
-The initial dataset inspection identified several areas requiring attention:
+`fact_order_event.product_key` is matched with `dim_product.product_key`.
 
-| Data-quality check | Initial observation |
+This relationship allows transaction records to be analysed using product names, categories and price bands.
+
+### 5.2 Region Relationship
+
+`fact_order_event.region_key` is matched with `dim_region.region_key`.
+
+This relationship allows transaction records to be analysed by state and geographical zone.
+
+### 5.3 SQL JOIN Techniques
+
+The following SQL operations are used:
+
+- **INNER JOIN:** Retrieves records that have matching entries in both tables.
+- **LEFT JOIN:** Retains all records from the fact table, including records without matching dimension entries.
+
+These operations help combine transaction data with descriptive information from the dimension tables.
+
+## 6. SQL Analysis Implemented
+
+Nine analytical queries were developed for Week 2.
+
+### 6.1 Category-wise Sales Contribution
+
+Combines transaction and product information to calculate net sales for each category and its percentage contribution to overall net sales.
+
+**Business relevance:** Helps identify categories that contribute more to sales revenue.
+
+### 6.2 Regional Sales Performance
+
+Uses the region dimension to compare placed-order volumes, gross sales and average order values across states and zones.
+
+**Business relevance:** Helps understand geographical differences in sales performance.
+
+### 6.3 Product-level Sales Performance
+
+Combines product details with transaction records to calculate the number of placed orders, gross sales and average order value for individual products.
+
+**Business relevance:** Helps identify products with stronger sales performance.
+
+### 6.4 Discount Impact Analysis
+
+Classifies discount percentages into three categories:
+
+- Low Discount: Below 10%.
+- Medium Discount: 10% to below 30%.
+- High Discount: 30% and above.
+
+The query compares order counts, gross sales, estimated net sales and average discount percentages across these categories.
+
+**Business relevance:** Helps examine how different discount levels relate to sales performance.
+
+### 6.5 Monthly Gross Merchandise Value
+
+Groups placed transactions by month and calculates monthly gross merchandise value, order count and average order value.
+
+**Business relevance:** Helps understand sales activity across the available months.
+
+### 6.6 Monthly Category-wise Sales
+
+Combines product and transaction data to examine how individual categories perform across different months.
+
+**Business relevance:** Helps identify changes in category performance over time.
+
+### 6.7 Monthly Cancellation Trends
+
+Calculates total records, placed orders, cancelled orders and cancellation percentage for each month.
+
+**Business relevance:** Helps monitor order cancellations and identify periods with comparatively higher cancellation rates.
+
+### 6.8 JOIN Record Count Validation
+
+Compares transaction record counts before and after joining the product and region dimension tables.
+
+**Business relevance:** Helps identify whether JOIN operations unexpectedly increase record counts due to duplicate matching keys or other data-quality problems.
+
+### 6.9 Daily Order Volume
+
+Groups placed transactions by event date to calculate daily order volumes.
+
+**Business relevance:** Helps identify dates with higher or lower transaction activity.
+
+## 7. SQL Concepts Covered
+
+Week 2 expands the SQL concepts introduced in Week 1.
+
+| SQL concept | Application |
 |---|---|
-| Transaction records | 3,512 records |
-| Product dimension | 60 records |
-| Regional dimension | 15 records |
-| Missing prices | 16 records reported |
-| Duplicate fact identifiers | Duplicate values observed |
-| Invalid product references | 3 records with product_key 999 |
-| Invalid regional references | No orphan region keys reported |
-| Order status | Placed and cancelled records identified |
+| INNER JOIN | Combining matching fact and dimension records |
+| LEFT JOIN | Retaining all fact records during validation |
+| GROUP BY | Aggregating sales by category, product, region and date |
+| SUM() | Calculating sales values |
+| AVG() | Calculating average order values |
+| COUNT() | Calculating transaction volumes |
+| CASE WHEN | Classifying discount levels |
+| ROUND() | Formatting calculated sales values |
+| Subqueries | Calculating overall sales contribution |
+| strftime() | Grouping date-only values by month |
+| UNION ALL | Combining JOIN validation results |
+| NULLIF() | Avoiding division-by-zero errors |
 
-These observations indicate that the source data requires validation before final analytical use.
+## 8. Initial Findings and Analysis Status
 
-Dataset Limitation: Time Granularity
+The Week 1 dataset profile identified:
 
-The event_date column stores dates without time-of-day information. Therefore, minute-level order trends and peak orders per minute cannot be calculated using the available dataset.
+- 3,512 transaction records in the fact table.
+- 3,286 placed records.
+- 226 cancelled records.
+- 16 records with missing prices.
+- 12 duplicate `fact_id` groups identified during initial profiling.
 
-To address this limitation, the analysis uses daily order volume and a daily peak-to-normal ratio by product and month.
+These observations establish the starting point for the Week 2 analysis.
 
-### Data Quality Considerations
+The Week 2 queries are designed to generate category, product, regional, discount and time-based findings. Their final numerical results should be reported after executing and checking the queries in the LIVE SANDBOX.
 
-1. Investigate missing prices before deciding how to handle them.
-2. Identify duplicate transaction identifiers and determine whether they represent duplicate records or legitimate separate events.
-3. Investigate the three invalid product references.
-4. Validate regional references.
-5. Standardise data types and check discount percentages.
-6. Preserve the original source records for traceability.
+No additional sales rankings or trends are assumed without query results.
 
+## 9. Tools and Technologies
 
-Duplicate identifiers will not automatically be deleted because the source may contain multiple records with the same identifier.
-
-## 6. SQL Analysis – Joins, Aggregations and Daily Sales Trends
-
-The following SQL analyses are executed in the LIVE SANDBOX database.
-
-### Query 1: Category-Wise Order Count
-
-```sql
-SELECT
-    p.category,
-    COUNT(*) AS placed_orders
-FROM fact_order_event f
-JOIN dim_product p
-    ON f.product_key = p.product_key
-WHERE f.status = 'placed'
-GROUP BY p.category
-ORDER BY placed_orders DESC;
-```
-
-**Purpose:** Identifies categories with higher transaction volumes.
-
-### Query 2: Regional Order Distribution
-
-```sql
-SELECT
-    r.state,
-    COUNT(*) AS placed_orders
-FROM fact_order_event f
-JOIN dim_region r
-    ON f.region_key = r.region_key
-WHERE f.status = 'placed'
-GROUP BY r.state
-ORDER BY placed_orders DESC;
-```
-
-**Purpose:** Understands the geographical distribution of orders.
-
-### Query 3: Average Order Value
-
-```sql
-SELECT
-    ROUND(AVG(price)::numeric, 2) AS average_order_value
-FROM fact_order_event
-WHERE status = 'placed'
-AND price IS NOT NULL;
-```
-
-**Purpose:** Estimates the average recorded price of placed transactions.
-
-### Query 4: Category-Wise Net Sales
-
-```sql
-SELECT
-    p.category,
-    ROUND(
-        SUM(f.price * (1 - f.discount_pct / 100.0))::numeric,
-        2
-    ) AS net_sales
-FROM fact_order_event f
-JOIN dim_product p
-ON f.product_key = p.product_key
-WHERE f.status = 'placed'
-AND f.price IS NOT NULL
-AND f.discount_pct IS NOT NULL
-GROUP BY p.category
-ORDER BY net_sales DESC;
-```
-
-**Purpose:** Compares estimated sales values after discounts across product categories.
-
-### Query 5: Regional Cancellation Rate
-
-```sql
-SELECT
-    r.state,
-    COUNT(*) AS total_orders,
-    COUNT(*) FILTER (
-        WHERE f.status = 'cancelled'
-    ) AS cancelled_orders,
-    ROUND(
-        100.0 * COUNT(*) FILTER (
-            WHERE f.status = 'cancelled'
-        ) / NULLIF(COUNT(*), 0),
-        2
-    ) AS cancellation_percentage
-FROM fact_order_event f
-JOIN dim_region r
-ON f.region_key = r.region_key
-GROUP BY r.state
-ORDER BY cancellation_percentage DESC;
-```
-
-**Purpose:** Identifies states with higher cancellation percentages.
-
-### Query 6: Monthly GMV
-
-```sql
-SELECT
-    DATE_TRUNC('month', event_date)::date AS sales_month,
-    COUNT(*) AS placed_orders,
-    ROUND(SUM(price)::numeric, 2) AS monthly_gmv
-FROM fact_order_event
-WHERE status = 'placed'
-  AND price IS NOT NULL
-GROUP BY DATE_TRUNC('month', event_date)
-ORDER BY sales_month;
-```
-
-**Purpose:** Measures monthly gross merchandise value and transaction volume.
-
-### Query 7: Product-wise Monthly Sales
-
-```sql
-SELECT
-    DATE_TRUNC('month', f.event_date)::date AS sales_month,
-    p.product_name,
-    COUNT(*) AS placed_orders,
-    ROUND(SUM(f.price)::numeric, 2) AS monthly_gmv
-FROM fact_order_event f
-JOIN dim_product p
-    ON f.product_key = p.product_key
-WHERE f.status = 'placed'
-  AND f.price IS NOT NULL
-GROUP BY
-    DATE_TRUNC('month', f.event_date),
-    p.product_name
-ORDER BY sales_month, monthly_gmv DESC;
-```
-
-**Purpose:** Compares monthly sales performance across individual products.
-
-
-### Query 8: Join Fan-out Validation
-
-```sql
-SELECT
-    'Fact table' AS stage,
-    COUNT(*) AS record_count
-FROM fact_order_event
-
-UNION ALL
-
-SELECT
-    'After product join',
-    COUNT(*)
-FROM fact_order_event f
-LEFT JOIN dim_product p
-    ON f.product_key = p.product_key
-
-UNION ALL
-
-SELECT
-    'After region join',
-    COUNT(*)
-FROM fact_order_event f
-LEFT JOIN dim_region r
-    ON f.region_key = r.region_key
-    
-UNION ALL
-
-SELECT
-    'After both joins',
-    COUNT(*)
-FROM fact_order_event f
-LEFT JOIN dim_product p
-    ON f.product_key = p.product_key
-LEFT JOIN dim_region r
-    ON f.region_key = r.region_key;
-```
-
-**Purpose:** Checks whether joining dimension tables increases the number of transaction records.
-
-### Query 9: Daily Order Volume
-
-```sql
-SELECT
-    event_date,
-    COUNT(*) AS daily_orders
-FROM fact_order_event
-WHERE status = 'placed'
-  AND event_date IS NOT NULL
-GROUP BY event_date
-ORDER BY event_date;
-```
-
-**Purpose:** Measures the number of placed orders recorded on each date to identify daily demand patterns.
-
-### Query 10: Daily Peak-to-Normal Ratio by Product and Month
-
-```sql
-WITH daily_product_orders AS (
-    SELECT
-        DATE_TRUNC('month', f.event_date)::date AS sales_month,
-        f.event_date,
-        p.product_name,
-        COUNT(*) AS daily_orders
-    FROM fact_order_event f
-    JOIN dim_product p
-        ON f.product_key = p.product_key
-    WHERE f.status = 'placed'
-      AND f.event_date IS NOT NULL
-    GROUP BY
-        DATE_TRUNC('month', f.event_date),
-        f.event_date,
-        p.product_name
-),
-monthly_product_metrics AS (
-    SELECT
-        sales_month,
-        product_name,
-        MAX(daily_orders) AS peak_daily_orders,
-        AVG(daily_orders) AS average_daily_orders
-    FROM daily_product_orders
-    GROUP BY sales_month, product_name
-)
-SELECT
-    sales_month,
-    product_name,
-    peak_daily_orders,
-    ROUND(average_daily_orders::numeric, 2)
-        AS average_daily_orders,
-    ROUND(
-        peak_daily_orders::numeric /
-        NULLIF(average_daily_orders, 0),
-        2
-    ) AS peak_to_normal_ratio
-FROM monthly_product_metrics
-ORDER BY sales_month, peak_to_normal_ratio DESC;
-```
-
-**Purpose:** Identifies each product's highest daily order volume within a month and compares it with its average daily order volume across active selling days.
-
-## 7. Initial Findings
-
-Based on the initial dataset inspection:
-
-- The dataset contains 3,512 transaction records.
-- Placed orders account for the majority of records.
-- There are 226 cancelled records.
-- Three transaction records reference an invalid product key.
-- Missing prices and duplicate transaction identifiers require further investigation.
-- Product and regional dimensions can support category-wise and state-wise analysis.
-
-The overall cancellation percentage is approximately 6.43% of the transaction records.
-
-## 8. Tools and Technologies
-
-| Tool | Application |
+| Tool / Technology | Purpose |
 |---|---|
-| SQL LIVE SANDBOX | SQL-based data exploration, joins, aggregations and business analysis |
-| GitHub | Project documentation and version control |
+| D2 LIVE SANDBOX | SQL execution environment |
+| SQL | Data retrieval, JOINs and analytical calculations |
+| GitHub | Project file and project documentation |
 
-## 9. Week 2 Progress Status
+## 10. Dataset Limitations
 
-| Task | Status |
-|---|---|
-Task	Status
-Business problem and objectives  |	Completed
-Dataset identification  |	Completed
-Data-quality issue identification	|  In Progress
-SQL query development  |	Completed
-SQL query execution and validation	 |  Completed
-GitHub documentation	|   Completed
+The dataset contains date-only values in the `event_date` column rather than detailed timestamps.
 
-## 10. Next Steps
+Therefore, the current analysis supports daily and monthly sales trends but does not support minute-level order analysis.
 
-- Interpret daily sales trends and product-level demand fluctuations.
-- Validate join results to ensure that dimension joins do not multiply transaction records.
-- Extend the analysis using CTEs and window functions in Week 3.
-- Explore additional time-based analysis if timestamp-level data becomes available.
+Missing prices may affect sales calculations. Records with missing prices are excluded from relevant sales calculations.
 
-## 11. Conclusion
+The dataset also requires validation of duplicate identifiers and dimension-table matching before finalising all analytical conclusions.
 
-The Week 2 work extends the initial dataset exploration through SQL joins, aggregations and sales-trend analysis. The analysis examines order distribution across product categories and regions, gross transaction value, estimated net sales, cancellation patterns and monthly sales performance. Daily demand analysis is also included to examine peak activity at the level supported by the dataset. These outputs establish the foundation for advanced SQL analytics using CTEs and window functions in Week 3.
+## 11. Week 3 Plan
+
+The next stage will focus on Advanced SQL Analytics, particularly Common Table Expressions and window functions.
+
+Planned techniques include:
+
+- Common Table Expressions (CTEs).
+- ROW_NUMBER().
+- RANK() and DENSE_RANK().
+- LAG() and LEAD().
+- Running totals.
+- Ranking products and categories.
+- Comparing current-period performance with previous periods.
+
+These techniques will extend the Week 2 analysis without repeating the foundational JOIN and aggregation queries.
+
+## 12. Conclusion
+
+Week 2 expanded SALEPULSE from basic dataset exploration into relational and business-oriented analysis.
+
+SQL JOINs were used to combine transaction records with product and regional information, while aggregate functions were applied to examine sales performance across different dimensions.
+
+The analysis framework now covers product, category, regional, discount and time-based performance.
+
+This provides a foundation for Week 3, where advanced SQL techniques will be applied to identify rankings, trends and changes in business performance.
+
