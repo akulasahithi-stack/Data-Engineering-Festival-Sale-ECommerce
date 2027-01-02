@@ -196,6 +196,60 @@ LEFT JOIN dim_region AS r
     ON f.region_key = r.region_key;
 
 
+-- QUERY 12: Daily Order Volume
+-- Measures placed transactions for each calendar date.
+
+SELECT
+    event_date,
+    COUNT(*) AS daily_orders
+FROM fact_order_event
+WHERE status = 'placed'
+  AND event_date IS NOT NULL
+GROUP BY event_date
+ORDER BY event_date;
+
+-- QUERY 13: Daily Peak-to-Normal Ratio by Product and Month
+-- Peak daily orders / average daily orders for each product and month.
+
+WITH daily_product_orders AS (
+    SELECT
+        DATE_TRUNC('month', f.event_date)::date AS sales_month,
+        f.event_date,
+        p.product_name,
+        COUNT(*) AS daily_orders
+    FROM fact_order_event AS f
+    JOIN dim_product AS p
+        ON f.product_key = p.product_key
+    WHERE f.status = 'placed'
+      AND f.event_date IS NOT NULL
+    GROUP BY
+        DATE_TRUNC('month', f.event_date),
+        f.event_date,
+        p.product_name
+),
+monthly_product_metrics AS (
+    SELECT
+        sales_month,
+        product_name,
+        MAX(daily_orders) AS peak_daily_orders,
+        AVG(daily_orders) AS average_daily_orders
+    FROM daily_product_orders
+    GROUP BY sales_month, product_name
+)
+SELECT
+    sales_month,
+    product_name,
+    peak_daily_orders,
+    ROUND(average_daily_orders::numeric, 2)
+        AS average_daily_orders,
+    ROUND(
+        peak_daily_orders::numeric /
+        NULLIF(average_daily_orders, 0),
+        2
+    ) AS peak_to_normal_ratio
+FROM monthly_product_metrics
+ORDER BY sales_month, peak_to_normal_ratio DESC;
+
 -- ============================================================
 -- WEEK 2 SQL CONCEPTS COVERED
 -- ============================================================
