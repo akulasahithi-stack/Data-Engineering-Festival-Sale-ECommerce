@@ -90,4 +90,4 @@ WHERE (price IS NOT NULL AND price < 0)
    OR status IS NULL
    OR TRIM(status) = '';
 ```
-
+Week 1 concepts covered: PRAGMA, SELECT, LIMIT, WHERE, ORDER BY, COUNT, GROUP BY, HAVING, IS NULL, CASE WHEN and basic data-quality checks.
