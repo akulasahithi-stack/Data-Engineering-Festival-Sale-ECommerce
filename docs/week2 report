@@ -21,7 +21,7 @@ The project analyses e-commerce transaction data from a festive-sale scenario si
 
 The main objective is to understand sales performance, product demand, regional trends, discounts and order cancellations using SQL and relational database concepts.
 
-Week 1 focused on identifying the business problem, understanding the dataset. Week 2 focuses on identifying data-quality issues.
+Week 1 focused on identifying the business problem, understanding the dataset. Week 2 focuses on applying SQL JOINs and aggregate functions to analyse transaction data across product categories and geographical regions.
 
 ## 2. Business Problem
 
@@ -92,7 +92,7 @@ The initial dataset inspection identified several areas requiring attention:
 
 These observations indicate that the source data requires validation before final analytical use.
 
-### Data Cleaning Approach
+### Data Quality Considerations
 
 1. Investigate missing prices before deciding how to handle them.
 2. Identify duplicate transaction identifiers and determine whether they represent duplicate records or legitimate separate events.
@@ -103,7 +103,7 @@ These observations indicate that the source data requires validation before fina
 
 Duplicate identifiers will not automatically be deleted because the source may contain multiple records with the same identifier.
 
-## 6. Initial SQL Analysis
+## 6. SQL Business Analysis Using JOINs and Aggregation
 
 The following SQL analyses are executed in the LIVE SANDBOX database.
 
@@ -145,12 +145,13 @@ LIMIT 10;
 ```sql
 SELECT
     p.category,
-    COUNT(*) AS total_orders
+    COUNT(*) AS placed_orders
 FROM fact_order_event f
 JOIN dim_product p
-ON f.product_key = p.product_key
+    ON f.product_key = p.product_key
+WHERE f.status = 'placed'
 GROUP BY p.category
-ORDER BY total_orders DESC;
+ORDER BY placed_orders DESC;
 ```
 
 **Purpose:** Identifies categories with higher transaction volumes.
@@ -160,12 +161,13 @@ ORDER BY total_orders DESC;
 ```sql
 SELECT
     r.state,
-    COUNT(*) AS total_orders
+    COUNT(*) AS placed_orders
 FROM fact_order_event f
 JOIN dim_region r
-ON f.region_key = r.region_key
+    ON f.region_key = r.region_key
+WHERE f.status = 'placed'
 GROUP BY r.state
-ORDER BY total_orders DESC;
+ORDER BY placed_orders DESC;
 ```
 
 **Purpose:** Understands the geographical distribution of orders.
@@ -227,6 +229,73 @@ ORDER BY cancellation_percentage DESC;
 
 **Purpose:** Identifies states with higher cancellation percentages.
 
+### Query 9: Monthly GMV
+
+```sql
+SELECT
+    DATE_TRUNC('month', event_date)::date AS sales_month,
+    COUNT(*) AS placed_orders,
+    ROUND(SUM(price)::numeric, 2) AS monthly_gmv
+FROM fact_order_event
+WHERE status = 'placed'
+  AND price IS NOT NULL
+GROUP BY DATE_TRUNC('month', event_date)
+ORDER BY sales_month;
+```
+
+**Purpose:** Measures monthly gross merchandise value and transaction volume.
+
+### Query 10: Product-wise Monthly Sales
+
+```sql
+SELECT
+    DATE_TRUNC('month', f.event_date)::date AS sales_month,
+    p.product_name,
+    COUNT(*) AS placed_orders,
+    ROUND(SUM(f.price)::numeric, 2) AS monthly_gmv
+FROM fact_order_event f
+JOIN dim_product p
+    ON f.product_key = p.product_key
+WHERE f.status = 'placed'
+  AND f.price IS NOT NULL
+GROUP BY
+    DATE_TRUNC('month', f.event_date),
+    p.product_name
+ORDER BY sales_month, monthly_gmv DESC;
+```
+
+**Purpose:** Compares monthly sales performance across individual products.
+
+
+### Query 11: Join Fan-out Validation
+
+```sql
+SELECT
+    'Fact table' AS stage,
+    COUNT(*) AS record_count
+FROM fact_order_event
+
+UNION ALL
+
+SELECT
+    'After product join',
+    COUNT(*)
+FROM fact_order_event f
+LEFT JOIN dim_product p
+    ON f.product_key = p.product_key
+
+UNION ALL
+
+SELECT
+    'After region join',
+    COUNT(*)
+FROM fact_order_event f
+LEFT JOIN dim_region r
+    ON f.region_key = r.region_key;
+```
+
+**Purpose:** Checks whether joining dimension tables increases the number of transaction records.
+
 ## 7. Initial Findings
 
 Based on the initial dataset inspection:
@@ -237,6 +306,9 @@ Based on the initial dataset inspection:
 - Three transaction records reference an invalid product key.
 - Missing prices and duplicate transaction identifiers require further investigation.
 - Product and regional dimensions can support category-wise and state-wise analysis.
+- Monthly GMV provides an overview of gross sales value across the available transaction months.
+- Product-wise monthly sales help compare product performance over time.
+- Join validation helps identify possible row multiplication that could inflate aggregated results.
 
 The overall cancellation percentage is approximately 6.43% of the transaction records.
 
@@ -251,11 +323,13 @@ The overall cancellation percentage is approximately 6.43% of the transaction re
 
 | Task | Status |
 |---|---|
-| Business problem and objectives | Completed |
-| Dataset identification | Completed |
-| Data-quality issue identification | In Progress |
-| SQL query execution and validation | Completed |
-| GitHub documentation | Completed |
+Task	Status
+Business problem and objectives  |	Completed
+Dataset identification  |	Completed
+Data-quality issue identification	|  In Progress
+SQL query development  |	Completed
+SQL query execution and validation	 |  Completed
+GitHub documentation	|   Completed
 
 ## 10. Next Steps
 
