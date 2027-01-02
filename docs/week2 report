@@ -118,40 +118,7 @@ Duplicate identifiers will not automatically be deleted because the source may c
 
 The following SQL analyses are executed in the LIVE SANDBOX database.
 
-### Query 1: Total Transaction Records
-
-```sql
-SELECT COUNT(*) AS total_records
-FROM fact_order_event;
-```
-
-**Purpose:** Measures the size of the transaction dataset.
-
-### Query 2: Order Status Distribution
-
-```sql
-SELECT
-    status,
-    COUNT(*) AS total_orders
-FROM fact_order_event
-GROUP BY status;
-```
-
-**Purpose:** Compares placed and cancelled orders.
-
-### Query 3: Highest-Value Orders
-
-```sql
-SELECT fact_id, event_date, price, discount_pct
-FROM fact_order_event
-WHERE price IS NOT NULL
-ORDER BY price DESC
-LIMIT 10;
-```
-
-**Purpose:** Identifies high-value transactions.
-
-### Query 4: Category-Wise Order Count
+### Query 1: Category-Wise Order Count
 
 ```sql
 SELECT
@@ -167,7 +134,7 @@ ORDER BY placed_orders DESC;
 
 **Purpose:** Identifies categories with higher transaction volumes.
 
-### Query 5: Regional Order Distribution
+### Query 2: Regional Order Distribution
 
 ```sql
 SELECT
@@ -183,7 +150,7 @@ ORDER BY placed_orders DESC;
 
 **Purpose:** Understands the geographical distribution of orders.
 
-### Query 6: Average Order Value
+### Query 3: Average Order Value
 
 ```sql
 SELECT
@@ -195,7 +162,7 @@ AND price IS NOT NULL;
 
 **Purpose:** Estimates the average recorded price of placed transactions.
 
-### Query 7: Category-Wise Net Sales
+### Query 4: Category-Wise Net Sales
 
 ```sql
 SELECT
@@ -216,7 +183,7 @@ ORDER BY net_sales DESC;
 
 **Purpose:** Compares estimated sales values after discounts across product categories.
 
-### Query 8: Regional Cancellation Rate
+### Query 5: Regional Cancellation Rate
 
 ```sql
 SELECT
@@ -240,7 +207,7 @@ ORDER BY cancellation_percentage DESC;
 
 **Purpose:** Identifies states with higher cancellation percentages.
 
-### Query 9: Monthly GMV
+### Query 6: Monthly GMV
 
 ```sql
 SELECT
@@ -256,7 +223,7 @@ ORDER BY sales_month;
 
 **Purpose:** Measures monthly gross merchandise value and transaction volume.
 
-### Query 10: Product-wise Monthly Sales
+### Query 7: Product-wise Monthly Sales
 
 ```sql
 SELECT
@@ -278,7 +245,7 @@ ORDER BY sales_month, monthly_gmv DESC;
 **Purpose:** Compares monthly sales performance across individual products.
 
 
-### Query 11: Join Fan-out Validation
+### Query 8: Join Fan-out Validation
 
 ```sql
 SELECT
@@ -318,7 +285,7 @@ LEFT JOIN dim_region r
 
 **Purpose:** Checks whether joining dimension tables increases the number of transaction records.
 
-### Query 12: Daily Order Volume
+### Query 9: Daily Order Volume
 
 ```sql
 SELECT
@@ -333,7 +300,7 @@ ORDER BY event_date;
 
 **Purpose:** Measures the number of placed orders recorded on each date to identify daily demand patterns.
 
-### Query 13: Daily Peak-to-Normal Ratio by Product and Month
+### Query 10: Daily Peak-to-Normal Ratio by Product and Month
 
 ```sql
 WITH daily_product_orders AS (
