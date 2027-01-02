@@ -29,6 +29,10 @@ During festive sales, e-commerce platforms experience fluctuations in order volu
 
 The business needs to understand which categories and regions contribute to sales, how discounts influence transaction values and where order cancellations are more frequent.
 
+Key Analytical Questions
+1. How does daily order volume change over the sale period?
+2. Which products experience the highest daily order peaks?
+3. How does peak daily demand compare with average daily demand for each product within a month?
 
 ## 3. Dataset Description
 
@@ -92,6 +96,12 @@ The initial dataset inspection identified several areas requiring attention:
 
 These observations indicate that the source data requires validation before final analytical use.
 
+Dataset Limitation: Time Granularity
+
+The event_date column stores dates without time-of-day information. Therefore, minute-level order trends and peak orders per minute cannot be calculated using the available dataset.
+
+To address this limitation, the analysis uses daily order volume and a daily peak-to-normal ratio by product and month.
+
 ### Data Quality Considerations
 
 1. Investigate missing prices before deciding how to handle them.
@@ -101,9 +111,10 @@ These observations indicate that the source data requires validation before fina
 5. Standardise data types and check discount percentages.
 6. Preserve the original source records for traceability.
 
+
 Duplicate identifiers will not automatically be deleted because the source may contain multiple records with the same identifier.
 
-## 6. SQL Business Analysis Using JOINs and Aggregation
+## 6. SQL Analysis – Joins, Aggregations and Daily Sales Trends
 
 The following SQL analyses are executed in the LIVE SANDBOX database.
 
@@ -291,10 +302,81 @@ SELECT
     COUNT(*)
 FROM fact_order_event f
 LEFT JOIN dim_region r
+    ON f.region_key = r.region_key
+    
+UNION ALL
+
+SELECT
+    'After both joins',
+    COUNT(*)
+FROM fact_order_event f
+LEFT JOIN dim_product p
+    ON f.product_key = p.product_key
+LEFT JOIN dim_region r
     ON f.region_key = r.region_key;
 ```
 
 **Purpose:** Checks whether joining dimension tables increases the number of transaction records.
+
+### Query 12: Daily Order Volume
+
+```sql
+SELECT
+    event_date,
+    COUNT(*) AS daily_orders
+FROM fact_order_event
+WHERE status = 'placed'
+  AND event_date IS NOT NULL
+GROUP BY event_date
+ORDER BY event_date;
+```
+
+**Purpose:** Measures the number of placed orders recorded on each date to identify daily demand patterns.
+
+### Query 13: Daily Peak-to-Normal Ratio by Product and Month
+
+```sql
+WITH daily_product_orders AS (
+    SELECT
+        DATE_TRUNC('month', f.event_date)::date AS sales_month,
+        f.event_date,
+        p.product_name,
+        COUNT(*) AS daily_orders
+    FROM fact_order_event f
+    JOIN dim_product p
+        ON f.product_key = p.product_key
+    WHERE f.status = 'placed'
+      AND f.event_date IS NOT NULL
+    GROUP BY
+        DATE_TRUNC('month', f.event_date),
+        f.event_date,
+        p.product_name
+),
+monthly_product_metrics AS (
+    SELECT
+        sales_month,
+        product_name,
+        MAX(daily_orders) AS peak_daily_orders,
+        AVG(daily_orders) AS average_daily_orders
+    FROM daily_product_orders
+    GROUP BY sales_month, product_name
+)
+SELECT
+    sales_month,
+    product_name,
+    peak_daily_orders,
+    ROUND(average_daily_orders::numeric, 2)
+        AS average_daily_orders,
+    ROUND(
+        peak_daily_orders::numeric /
+        NULLIF(average_daily_orders, 0),
+        2
+    ) AS peak_to_normal_ratio
+FROM monthly_product_metrics
+ORDER BY sales_month, peak_to_normal_ratio DESC;
+```
+
+**Purpose:** Identifies each product's highest daily order volume within a month and compares it with its average daily order volume across active selling days.
 
 ## 7. Initial Findings
 
@@ -306,9 +388,6 @@ Based on the initial dataset inspection:
 - Three transaction records reference an invalid product key.
 - Missing prices and duplicate transaction identifiers require further investigation.
 - Product and regional dimensions can support category-wise and state-wise analysis.
-- Monthly GMV provides an overview of gross sales value across the available transaction months.
-- Product-wise monthly sales help compare product performance over time.
-- Join validation helps identify possible row multiplication that could inflate aggregated results.
 
 The overall cancellation percentage is approximately 6.43% of the transaction records.
 
@@ -316,7 +395,7 @@ The overall cancellation percentage is approximately 6.43% of the transaction re
 
 | Tool | Application |
 |---|---|
-| SQL LIVE SANDBOX | Data cleaning and business analysis |
+| SQL LIVE SANDBOX | SQL-based data exploration, joins, aggregations and business analysis |
 | GitHub | Project documentation and version control |
 
 ## 9. Week 2 Progress Status
@@ -333,13 +412,11 @@ GitHub documentation	|   Completed
 
 ## 10. Next Steps
 
-1. Perform data cleaning and validation.
-2. Execute and verify at least ten SQL business queries.
-3. Document query outputs and business interpretations.
-4. Prepare findings and recommendations.
+- Interpret daily sales trends and product-level demand fluctuations.
+- Validate join results to ensure that dimension joins do not multiply transaction records.
+- Extend the analysis using CTEs and window functions in Week 3.
+- Explore additional time-based analysis if timestamp-level data becomes available.
 
 ## 11. Conclusion
 
-Week 2 focused on moving the project from conceptual planning towards database implementation and data analysis. Initial data profiling highlighted missing values, duplicate identifiers and invalid product references that need to be addressed.
-
-The next phase will concentrate on using SQL queries to generate meaningful insights into festive-sale performance.
+The Week 2 work extends the initial dataset exploration through SQL joins, aggregations and sales-trend analysis. The analysis examines order distribution across product categories and regions, gross transaction value, estimated net sales, cancellation patterns and monthly sales performance. Daily demand analysis is also included to examine peak activity at the level supported by the dataset. These outputs establish the foundation for advanced SQL analytics using CTEs and window functions in Week 3.
